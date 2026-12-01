@@ -16,10 +16,6 @@ import {
 import {
   FileInterceptor,
 } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import * as path from 'path';
-import * as fs from 'fs';
-import { randomUUID } from 'crypto';
 import type { File as MulterFile } from 'multer';
 
 import type { Request, Response } from 'express';
@@ -29,11 +25,13 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { ApplyForJobDto } from './dto/apply-for-job.dto';
 import { UpdateApplicationStatusDto } from './dto/update-application-status.dto';
+import { ResumeStorageService } from '../common/resume-storage.service';
 @Controller('applications')
 @UseGuards(JwtAuthGuard)
 export class ApplicationController {
   constructor(
     private readonly applicationService: ApplicationService,
+    private readonly resumeStorage: ResumeStorageService,
   ) {}
 
   @Post()
@@ -41,25 +39,15 @@ export class ApplicationController {
   @Roles('job_seeker')
   @UseInterceptors(
     FileInterceptor('resume', {
-      storage: diskStorage({
-        destination: (req, file, callback) => {
-          const uploadPath = path.join(
-            process.cwd(),
-            'uploads',
-            'resumes',
-          );
-          fs.mkdirSync(uploadPath, { recursive: true });
-          callback(null, uploadPath);
-        },
-        filename: (req, file, callback) => {
-          callback(null, `${randomUUID()}.pdf`);
-        },
-      }),
       limits: { fileSize: 5 * 1024 * 1024, files: 1 },
       fileFilter: (req, file, callback) => {
         const isPdfType = file.mimetype === 'application/pdf';
-        const hasPdfExtension = path.extname(file.originalname).toLowerCase() === '.pdf';
-        callback(null, isPdfType && hasPdfExtension);
+        const hasPdfExtension = file.originalname.toLowerCase().endsWith('.pdf');
+        if (!isPdfType || !hasPdfExtension) {
+          callback(new BadRequestException('Only PDF resumes are allowed'), false);
+          return;
+        }
+        callback(null, true);
       },
     }),
   )
@@ -68,41 +56,26 @@ export class ApplicationController {
     @UploadedFile() file: MulterFile | undefined,
     @Req() req: Request,
   ) {
-    if (!file) {
-      throw new BadRequestException('A PDF resume is required');
-    }
-
     const user = req.user as { userId: string };
+    let uploadedResume: string | undefined;
     try {
-      const fileBytes = await fs.promises.readFile(file.path);
-      const pdfSignature = fileBytes.subarray(0, 5).toString();
-      if (pdfSignature !== '%PDF-') {
-        throw new BadRequestException('Uploaded file is not a valid PDF');
+      if (file) {
+        if (file.buffer.subarray(0, 5).toString() !== '%PDF-') {
+          throw new BadRequestException('Uploaded file is not a valid PDF');
+        }
+        uploadedResume = await this.resumeStorage.upload(file.buffer);
       }
 
       return await this.applicationService.applyForJob(
         applyDto.jobId,
         user.userId,
-        file.filename,
+        uploadedResume,
       );
     } catch (error) {
-      await this.removeUploadedFile(file.path);
-      throw error;
-    }
-  }
-
-  private async removeUploadedFile(filePath: string): Promise<void> {
-    try {
-      await fs.promises.unlink(filePath);
-    } catch (error) {
-      if (
-        !error ||
-        typeof error !== 'object' ||
-        !('code' in error) ||
-        error.code !== 'ENOENT'
-      ) {
-        console.error('Failed to remove an invalid or unused resume upload');
+      if (uploadedResume) {
+        await this.resumeStorage.removeAfterFailure(uploadedResume);
       }
+      throw error;
     }
   }
 
@@ -148,12 +121,15 @@ async viewResume(
     role: string;
   };
 
-  return this.applicationService.viewResume(
+  const resume = await this.applicationService.viewResume(
     id,
     user.userId,
     user.role,
-    res,
   );
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', 'inline');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  return res.send(resume);
 }
   @Get(':id')
   @UseGuards(RolesGuard)

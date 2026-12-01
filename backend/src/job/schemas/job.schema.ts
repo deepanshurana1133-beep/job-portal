@@ -17,6 +17,9 @@ export class Job {
   @Prop({ required: true })
   description: string;
 
+  @Prop({ type: String, default: '' })
+  requirements: string;
+
   @Prop({ required: true })
   salary: string;
 

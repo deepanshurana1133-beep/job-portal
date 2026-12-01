@@ -36,6 +36,10 @@
 .application-meta span { display: grid; gap: 3px; color: #53647e; font-size: 13px; }
 .application-meta strong { color: #8a96a8; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 .status-hint { margin: 12px 0 0; color: var(--color-muted); font-size: 13px; }
+.status-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.status-badge.pending { background: #fff6df; color: #926b08; }
+.status-badge.shortlisted { background: #e8f7ef; color: #28774c; }
+.status-badge.rejected { background: #fff0ef; color: #a53e3a; }
 .applications-container > .error-message { margin-bottom: 18px; }
 
 @media (max-width: 600px) {

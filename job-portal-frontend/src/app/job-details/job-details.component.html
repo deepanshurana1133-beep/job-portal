@@ -29,6 +29,11 @@
         <p>{{ job.description }}</p>
       </div>
 
+      <div class="job-description-block" *ngIf="job.requirements">
+        <h2>Requirements</h2>
+        <p>{{ job.requirements }}</p>
+      </div>
+
       <div class="job-skills-block" *ngIf="job.skills?.length">
         <h2>Skills and experience</h2>
         <div class="skills">

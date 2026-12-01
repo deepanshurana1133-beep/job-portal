@@ -38,8 +38,11 @@
 .application-actions button { min-height: 38px; padding: 8px 13px; border: 1px solid transparent; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 650; cursor: pointer; }
 .resume-btn { background: var(--color-primary); }
 .resume-btn:hover { background: var(--color-primary-hover); }
-.accept-btn { background: #258457; }
-.accept-btn:hover { background: #1d7049; }
+.shortlist-btn { background: #258457; }
+.shortlist-btn:hover { background: #1d7049; }
+.status-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; background: #fff6df; color: #926b08; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.status-badge.shortlisted { background: #e8f7ef; color: #28774c; }
+.status-badge.rejected { background: #fff0ef; color: #a53e3a; }
 .reject-btn { border-color: #f0cfce !important; background: #fff7f6; color: #a53e3a !important; }
 .reject-btn:hover { background: #fff0ef; }
 .application-actions button:disabled { cursor: wait; opacity: 0.6; }

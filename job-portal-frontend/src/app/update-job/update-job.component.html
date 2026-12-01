@@ -71,6 +71,17 @@
       required
     ></textarea>
 
+    <label for="update-requirements">Requirements</label>
+    <textarea
+      id="update-requirements"
+      name="requirements"
+      [(ngModel)]="job.requirements"
+      rows="5"
+      required
+      minlength="10"
+      maxlength="10000"
+    ></textarea>
+
     <label for="update-skills">Skills</label>
     <input
       id="update-skills"

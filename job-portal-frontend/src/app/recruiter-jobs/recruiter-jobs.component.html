@@ -1,109 +1,109 @@
-<div class="jobs-container">
-
-  <div class="page-header">
-
+<main class="jobs-container">
+  <header class="page-header">
     <div>
       <span class="eyebrow">RECRUITER WORKSPACE</span>
-      <h1>My Jobs</h1>
-      <p>Manage the jobs you have posted</p>
+      <h1>My jobs</h1>
+      <p>Manage your openings and review candidates in one place.</p>
     </div>
-
     <div class="header-buttons">
-      <button
-        class="back-btn"
-        (click)="backToDashboard()"
-      >
-        ← Dashboard
-      </button>
-
-      <button
-        class="create-btn"
-        (click)="createJob()"
-      >
-        + Create Job
-      </button>
+      <button class="back-btn" type="button" (click)="backToDashboard()">Dashboard</button>
+      <button class="create-btn" type="button" (click)="createJob()">Post a job</button>
     </div>
+  </header>
 
+  <div *ngIf="successMessage" class="success-message page-message" role="status">
+    {{ successMessage }}
   </div>
-
-  <div *ngIf="loading" class="loading-state" role="status">
-    <span class="loading-spinner" aria-hidden="true"></span>
-    <span>Loading your jobs...</span>
-  </div>
-
-  <div *ngIf="errorMessage" class="error-message" role="alert">
+  <div *ngIf="errorMessage" class="error-message page-message" role="alert">
     {{ errorMessage }}
   </div>
 
-  <div
-    *ngIf="!loading && jobs.length === 0 && !errorMessage"
-    class="no-jobs"
-  >
-    <h2>No Jobs Found</h2>
-    <p>You haven't created any jobs yet.</p>
-
-    <button
-      class="create-btn"
-      (click)="createJob()"
-    >
-      Create Your First Job
-    </button>
+  <div *ngIf="loading" class="loading-state page-message" role="status">
+    <span class="loading-spinner" aria-hidden="true"></span>
+    <span>Loading your jobs and applicants...</span>
   </div>
 
-  <div
-    class="jobs-grid"
-    *ngIf="!loading && jobs.length > 0"
-  >
+  <section *ngIf="!loading && jobs.length === 0 && !errorMessage" class="no-jobs">
+    <h2>No jobs posted yet</h2>
+    <p>Create your first opening to start receiving applications.</p>
+    <button class="create-btn" type="button" (click)="createJob()">Post your first job</button>
+  </section>
 
-    <div
-      class="job-card"
-      *ngFor="let job of jobs"
-    >
-
-      <div class="job-header">
-        <h2>{{ job.title }}</h2>
-
-        <span class="job-type">
-          {{ job.jobType }}
+  <section *ngIf="!loading && jobs.length > 0" class="jobs-list" aria-label="Your posted jobs">
+    <article class="job-card" *ngFor="let job of jobs">
+      <div class="job-heading">
+        <div>
+          <span class="eyebrow">{{ job.jobType || 'OPEN ROLE' }}</span>
+          <h2>{{ job.title }}</h2>
+          <p class="job-company">{{ job.company }} <span aria-hidden="true">·</span> {{ job.location }}</p>
+        </div>
+        <span class="applicant-count">
+          {{ job.applications.length }} {{ job.applications.length === 1 ? 'applicant' : 'applicants' }}
         </span>
       </div>
 
-      <p class="job-company">{{ job.company }}</p>
       <div class="job-meta">
-        <span>{{ job.location }}</span>
         <span>{{ job.salary }}</span>
+        <span *ngFor="let skill of job.skills">{{ skill }}</span>
       </div>
       <p class="job-description">{{ job.description }}</p>
-
-      <div class="skills">
-        <span
-          *ngFor="let skill of job.skills"
-          class="skill"
-        >
-          {{ skill }}
-        </span>
+      <div *ngIf="job.requirements" class="requirements">
+        <strong>Requirements</strong>
+        <p>{{ job.requirements }}</p>
       </div>
 
       <div class="job-actions">
-
-        <button
-          class="edit-btn"
-          (click)="editJob(job._id)"
-        >
-          Edit
-        </button>
-
-        <button
-          class="delete-btn"
-          (click)="deleteJob(job._id)"
-        >
-          Delete
-        </button>
-
+        <button class="edit-btn" type="button" (click)="editJob(job._id)">Edit job</button>
+        <button class="delete-btn" type="button" (click)="deleteJob(job._id)">Delete job</button>
       </div>
 
-    </div>
+      <section class="applicants-section" [attr.aria-label]="'Applicants for ' + job.title">
+        <div class="applicants-heading">
+          <div>
+            <h3>Applicants</h3>
+            <p>Review resumes and update each candidate's status.</p>
+          </div>
+          <span>{{ job.applications.length }}</span>
+        </div>
 
-  </div>
+        <p *ngIf="job.applications.length === 0" class="empty-applicants">
+          No applications received for this role yet.
+        </p>
 
-</div>
+        <article class="applicant-row" *ngFor="let application of job.applications">
+          <div class="applicant-details">
+            <h4>{{ application.userId?.name || 'Applicant' }}</h4>
+            <a *ngIf="application.userId?.email" [href]="'mailto:' + application.userId?.email">
+              {{ application.userId?.email }}
+            </a>
+            <span *ngIf="application.createdAt">Applied {{ application.createdAt | date:'mediumDate' }}</span>
+          </div>
+
+          <span class="status-badge" [ngClass]="application.status.toLowerCase()">
+            {{ application.status }}
+          </span>
+
+          <div class="applicant-actions">
+            <button class="resume-btn" type="button" (click)="viewResume(application._id)">View resume</button>
+            <button
+              class="shortlist-btn"
+              type="button"
+              (click)="updateStatus(application, 'Shortlisted')"
+              [disabled]="updatingApplicationId !== null || application.status === 'Shortlisted'"
+            >
+              {{ updatingApplicationId === application._id ? 'Updating...' : 'Shortlist' }}
+            </button>
+            <button
+              class="reject-btn"
+              type="button"
+              (click)="updateStatus(application, 'Rejected')"
+              [disabled]="updatingApplicationId !== null || application.status === 'Rejected'"
+            >
+              Reject
+            </button>
+          </div>
+        </article>
+      </section>
+    </article>
+  </section>
+</main>

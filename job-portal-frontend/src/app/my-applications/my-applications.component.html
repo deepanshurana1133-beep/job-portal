@@ -33,7 +33,7 @@
           class="status-badge"
           [ngClass]="{
             'pending': application.status === 'Pending',
-            'accepted': application.status === 'Accepted',
+            'shortlisted': application.status === 'Shortlisted',
             'rejected': application.status === 'Rejected'
           }"
         >
@@ -45,7 +45,7 @@
         <span><strong>Applied</strong>{{ application.createdAt | date:'mediumDate' }}</span>
       </div>
       <p class="status-hint" *ngIf="application.status === 'Pending'">Your application is with the recruiter for review.</p>
-      <p class="status-hint" *ngIf="application.status === 'Accepted'">The recruiter has accepted your application.</p>
+      <p class="status-hint" *ngIf="application.status === 'Shortlisted'">The recruiter has shortlisted your application and may contact you about next steps.</p>
       <p class="status-hint" *ngIf="application.status === 'Rejected'">The recruiter has completed their review.</p>
     </article>
   </section>

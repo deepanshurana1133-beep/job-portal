@@ -80,7 +80,7 @@
           class="status-badge"
           [ngClass]="{
             'pending': application.status === 'Pending',
-            'accepted': application.status === 'Accepted',
+            'shortlisted': application.status === 'Shortlisted',
             'rejected': application.status === 'Rejected'
           }"
         >
@@ -113,12 +113,12 @@
         </button>
 
         <button
-          class="accept-btn"
-          *ngIf="application.status !== 'Accepted'"
-          (click)="updateStatus(application._id, 'Accepted')"
+          class="shortlist-btn"
+          *ngIf="application.status !== 'Shortlisted'"
+          (click)="updateStatus(application._id, 'Shortlisted')"
           [disabled]="updatingApplicationId !== null"
         >
-          {{ updatingApplicationId === application._id ? 'Updating...' : 'Accept' }}
+          {{ updatingApplicationId === application._id ? 'Updating...' : 'Shortlist' }}
         </button>
 
         <button

@@ -39,16 +39,16 @@ export class EmailService implements OnModuleInit {
   async sendApplicationStatusEmail(
     to: string,
     jobTitle: string,
-    status: 'Accepted' | 'Rejected',
+    status: 'Shortlisted' | 'Rejected',
   ) {
     const subject =
-      status === 'Accepted'
-        ? 'Your application has been accepted'
+      status === 'Shortlisted'
+        ? 'Your application has been shortlisted'
         : 'Update on your job application';
 
     const message =
-      status === 'Accepted'
-        ? `Dear Applicant,\n\nWe are pleased to inform you that your application for "${jobTitle}" has been accepted. The recruitment team will be in touch with you regarding the next steps.\n\nThank you for your interest.\n\nRegards,\nRecruitment Team`
+      status === 'Shortlisted'
+        ? `Dear Applicant,\n\nWe are pleased to inform you that your application for "${jobTitle}" has been shortlisted. The recruitment team will be in touch with you regarding the next steps.\n\nThank you for your interest.\n\nRegards,\nRecruitment Team`
         : `Dear Applicant,\n\nThank you for your interest in the "${jobTitle}" position. After careful consideration, we are unable to move forward with your application at this time. We appreciate the time you invested and encourage you to apply for future opportunities.\n\nWe wish you success in your job search.\n\nRegards,\nRecruitment Team`;
 
     if (!this.transporter || !process.env.EMAIL_USER) {

@@ -1,11 +1,13 @@
 import { Model } from 'mongoose';
 import { EmailService } from '../email/email.service';
 import { JobDocument } from '../job/schemas/job.schema';
+import { UserDocument } from '../user/schemas/user.schema';
 import {
   Application,
   ApplicationDocument,
 } from './schemas/application.schema';
 import { ApplicationService } from './application.service';
+import { ResumeStorageService } from '../common/resume-storage.service';
 
 describe('ApplicationService', () => {
   const applicationId = '507f1f77bcf86cd799439011';
@@ -15,6 +17,9 @@ describe('ApplicationService', () => {
   };
   let emailService: {
     sendApplicationStatusEmail: jest.Mock;
+  };
+  let resumeStorage: {
+    download: jest.Mock;
   };
   let application: {
     status: string;
@@ -50,6 +55,9 @@ describe('ApplicationService', () => {
     emailService = {
       sendApplicationStatusEmail: jest.fn().mockResolvedValue(undefined),
     };
+    resumeStorage = {
+      download: jest.fn(),
+    };
 
     application.save.mockResolvedValue(application);
     application.toObject.mockImplementation(() => ({
@@ -60,12 +68,14 @@ describe('ApplicationService', () => {
 
     service = new ApplicationService(
       applicationModel as unknown as Model<ApplicationDocument>,
-        {} as Model<JobDocument>,
-        emailService as unknown as EmailService,
+      {} as Model<JobDocument>,
+      {} as Model<UserDocument>,
+      emailService as unknown as EmailService,
+      resumeStorage as unknown as ResumeStorageService,
     );
   });
 
-  it.each(['Accepted', 'Rejected'] as const)(
+  it.each(['Shortlisted', 'Rejected'] as const)(
     'saves the %s status before notifying the registered applicant',
     async (status) => {
       const result = await service.updateStatus(
@@ -99,14 +109,14 @@ describe('ApplicationService', () => {
 
     const result = await service.updateStatus(
       applicationId,
-      'Accepted',
+      'Shortlisted',
       'recruiter-id',
       'recruiter',
     );
 
-    expect(application.status).toBe('Accepted');
+    expect(application.status).toBe('Shortlisted');
     expect(application.save).toHaveBeenCalledTimes(1);
-    expect(result).toMatchObject({ status: 'Accepted', emailSent: false });
+    expect(result).toMatchObject({ status: 'Shortlisted', emailSent: false });
     consoleError.mockRestore();
   });
 

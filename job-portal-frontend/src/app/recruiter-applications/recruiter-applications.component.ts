@@ -67,7 +67,7 @@ export class RecruiterApplicationsComponent implements OnInit {
 
   updateStatus(
     applicationId: string,
-    status: 'Accepted' | 'Rejected'
+    status: 'Shortlisted' | 'Rejected'
   ): void {
 
     this.errorMessage = '';

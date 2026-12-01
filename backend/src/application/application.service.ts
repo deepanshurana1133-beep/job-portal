@@ -14,13 +14,10 @@ import {
   Application,
   ApplicationDocument,
 } from './schemas/application.schema';
-import { User } from '../user/schemas/user.schema';
-
-import { Response } from 'express';
-import * as path from 'path';
-import * as fs from 'fs';
+import { User, UserDocument } from '../user/schemas/user.schema';
 
 import { EmailService } from '../email/email.service';
+import { ResumeStorageService } from '../common/resume-storage.service';
 
 @Injectable()
 export class ApplicationService {
@@ -31,7 +28,11 @@ export class ApplicationService {
     @InjectModel(Job.name)
     private jobModel: Model<JobDocument>,
 
+    @InjectModel(User.name)
+    private userModel: Model<UserDocument>,
+
     private emailService: EmailService,
+    private resumeStorage: ResumeStorageService,
   ) {}
 
   // =========================
@@ -40,7 +41,7 @@ export class ApplicationService {
   async applyForJob(
     jobId: string,
     userId: string,
-    resume: string,
+    uploadedResume?: string,
   ) {
     if (!Types.ObjectId.isValid(jobId)) {
       throw new BadRequestException('Invalid job ID');
@@ -49,6 +50,23 @@ export class ApplicationService {
     const jobExists = await this.jobModel.exists({ _id: jobId });
     if (!jobExists) {
       throw new NotFoundException('Job not found');
+    }
+
+    let resume = uploadedResume;
+    if (!resume) {
+      const user = await this.userModel
+        .findById(userId)
+        .select('+resumeFilename')
+        .exec();
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+      if (!user.resumeFilename) {
+        throw new BadRequestException(
+          'Upload a resume to your profile or attach one to this application',
+        );
+      }
+      resume = user.resumeFilename;
     }
 
     const application = new this.applicationModel({
@@ -119,7 +137,7 @@ export class ApplicationService {
   // =========================
   async updateStatus(
     id: string,
-    status: 'Accepted' | 'Rejected',
+    status: 'Shortlisted' | 'Rejected',
     userId: string,
     role: string,
   ) {
@@ -127,9 +145,9 @@ export class ApplicationService {
       throw new BadRequestException('Invalid application ID');
     }
 
-    if (status !== 'Accepted' && status !== 'Rejected') {
+    if (status !== 'Shortlisted' && status !== 'Rejected') {
       throw new BadRequestException(
-        'Application status must be Accepted or Rejected',
+        'Application status must be Shortlisted or Rejected',
       );
     }
 
@@ -223,7 +241,7 @@ export class ApplicationService {
         })
         .populate({
           path: 'userId',
-          select: 'name email',
+          select: 'name email bio skills phone education',
         });
 
     return applications.filter(
@@ -239,7 +257,6 @@ export class ApplicationService {
     id: string,
     userId: string,
     role: string,
-    res: Response,
   ) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('Invalid application ID');
@@ -273,55 +290,6 @@ export class ApplicationService {
       );
     }
 
-    const isGeneratedFilename =
-      /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}\.pdf$/i.test(
-        application.resume,
-      );
-    const isLegacyFilename =
-        /^\d+-[^/\\\u0000-\u001f<>:"|?*]+\.pdf$/i.test(application.resume);
-    if (
-      path.basename(application.resume) !== application.resume ||
-      (!isGeneratedFilename && !isLegacyFilename)
-    ) {
-      throw new NotFoundException('Resume file not found');
-    }
-
-    const uploadDirectory = path.resolve(
-      process.cwd(),
-      'uploads',
-      'resumes',
-    );
-    const filePath = path.resolve(uploadDirectory, application.resume);
-    if (path.dirname(filePath) !== uploadDirectory) {
-      throw new NotFoundException('Resume file not found');
-    }
-
-    if (!fs.existsSync(filePath)) {
-      throw new NotFoundException(
-        'Resume file not found',
-      );
-    }
-
-    res.setHeader(
-      'Content-Type',
-      'application/pdf',
-    );
-
-    res.setHeader(
-      'Content-Disposition',
-      'inline',
-    );
-
-    return res.sendFile(
-      filePath,
-      (error) => {
-        if (error) {
-          console.error(
-            'Resume send error:',
-            error,
-          );
-        }
-      },
-    );
+    return this.resumeStorage.download(application.resume);
   }
 }

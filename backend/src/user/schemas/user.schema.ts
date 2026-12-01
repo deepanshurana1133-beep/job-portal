@@ -20,6 +20,24 @@ export class User {
     default: 'job_seeker',
   })
   role: string;
+
+  @Prop({ default: '' })
+  bio: string;
+
+  @Prop({ type: [String], default: [] })
+  skills: string[];
+
+  @Prop({ default: '' })
+  phone: string;
+
+  @Prop({ default: '' })
+  education: string;
+
+  @Prop({ type: String, default: null })
+  resumeUrl: string | null;
+
+  @Prop({ type: String, select: false, default: null })
+  resumeFilename: string | null;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

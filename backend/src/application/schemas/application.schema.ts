@@ -16,10 +16,10 @@ export class Application {
 
   @Prop({
     required: true,
-    enum: ['Pending', 'Accepted', 'Rejected'],
+    enum: ['Pending', 'Shortlisted', 'Rejected'],
     default: 'Pending',
   })
-  status: string;
+  status: 'Pending' | 'Shortlisted' | 'Rejected';
 }
 
 export const ApplicationSchema =

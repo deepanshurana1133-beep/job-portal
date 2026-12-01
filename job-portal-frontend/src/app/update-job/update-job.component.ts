@@ -24,7 +24,8 @@ export class UpdateJobComponent implements OnInit {
     description: '',
     salary: '',
     jobType: '',
-    skills: ''
+    skills: '',
+    requirements: ''
   };
 
   message = '';
@@ -67,7 +68,8 @@ export class UpdateJobComponent implements OnInit {
           jobType: response.jobType || '',
           skills: Array.isArray(response.skills)
             ? response.skills.join(', ')
-            : ''
+            : '',
+          requirements: response.requirements || ''
         };
         this.loading = false;
       },
@@ -102,6 +104,7 @@ export class UpdateJobComponent implements OnInit {
       description: this.job.description,
       salary: this.job.salary,
       jobType: this.job.jobType,
+      requirements: this.job.requirements,
       skills: this.job.skills
         .split(',')
         .map(skill => skill.trim())

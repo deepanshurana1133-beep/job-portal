@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ApplicationController } from './application.controller';
 import { ApplicationService } from './application.service';
+import { ResumeStorageService } from '../common/resume-storage.service';
 
 describe('ApplicationController', () => {
   let controller: ApplicationController;
@@ -11,6 +12,10 @@ describe('ApplicationController', () => {
       providers: [
         {
           provide: ApplicationService,
+          useValue: {},
+        },
+        {
+          provide: ResumeStorageService,
           useValue: {},
         },
       ],

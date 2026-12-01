@@ -31,6 +31,12 @@ export class CreateJobDto {
 
   @IsString()
   @IsNotEmpty()
+  @MinLength(10)
+  @MaxLength(10000)
+  requirements: string;
+
+  @IsString()
+  @IsNotEmpty()
   @MaxLength(100)
   salary: string;
 

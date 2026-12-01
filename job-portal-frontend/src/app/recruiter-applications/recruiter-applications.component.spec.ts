@@ -39,20 +39,20 @@ describe('RecruiterApplicationsComponent', () => {
   });
 
   it('sends only the selected status and reports email delivery failure', () => {
-    component.updateStatus('application-id', 'Accepted');
+    component.updateStatus('application-id', 'Shortlisted');
 
     const request = httpTestingController.expectOne(
       `${environment.apiUrl}/applications/application-id/status`,
     );
     expect(request.request.method).toBe('PATCH');
-    expect(request.request.body).toEqual({ status: 'Accepted' });
+    expect(request.request.body).toEqual({ status: 'Shortlisted' });
 
-    request.flush({ status: 'Accepted', emailSent: false });
+    request.flush({ status: 'Shortlisted', emailSent: false });
     httpTestingController
       .expectOne(`${environment.apiUrl}/applications/recruiter`)
       .flush([]);
 
-    expect(component.successMessage).toContain('accepted successfully');
+    expect(component.successMessage).toContain('shortlisted successfully');
     expect(component.successMessage).toContain(
       'applicant notification email could not be sent',
     );

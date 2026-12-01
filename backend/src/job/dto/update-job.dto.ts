@@ -34,6 +34,12 @@ export class UpdateJobDto {
 
   @IsOptional()
   @IsString()
+  @MinLength(10)
+  @MaxLength(10000)
+  requirements?: string;
+
+  @IsOptional()
+  @IsString()
   @MinLength(1)
   @MaxLength(100)
   salary?: string;

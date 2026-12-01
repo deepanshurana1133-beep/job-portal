@@ -63,6 +63,74 @@ export class UserService {
     return user;
   }
 
+  async getMyProfile(userId: string) {
+    const user = await this.userModel
+      .findById(userId)
+      .select('-password -resumeFilename')
+      .exec();
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
+  async updateProfile(
+    userId: string,
+    profile: {
+      bio?: string;
+      skills?: string;
+      phone?: string;
+      education?: string;
+    },
+    resumeFilename?: string,
+  ) {
+    const update: {
+      bio?: string;
+      skills?: string[];
+      phone?: string;
+      education?: string;
+      resumeFilename?: string;
+      resumeUrl?: string;
+    } = {};
+
+    if (profile.bio !== undefined) update.bio = profile.bio.trim();
+    if (profile.phone !== undefined) update.phone = profile.phone.trim();
+    if (profile.education !== undefined) update.education = profile.education.trim();
+    if (profile.skills !== undefined) {
+      update.skills = profile.skills
+        .split(',')
+        .map(skill => skill.trim())
+        .filter(Boolean);
+    }
+    if (resumeFilename) {
+      update.resumeFilename = resumeFilename;
+      update.resumeUrl = '/user/profile/resume';
+    }
+
+    const user = await this.userModel
+      .findByIdAndUpdate(userId, { $set: update }, {
+        new: true,
+        runValidators: true,
+      })
+      .select('-password -resumeFilename')
+      .exec();
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
+  async getResumeFilename(userId: string): Promise<string | null> {
+    const user = await this.userModel
+      .findById(userId)
+      .select('+resumeFilename')
+      .exec();
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user.resumeFilename;
+  }
+
   async findUserByEmail(email: string) {
     return this.userModel
       .findOne({ email: email.toLowerCase() })

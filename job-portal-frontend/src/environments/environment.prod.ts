@@ -1,3 +1,3 @@
 export const environment = {
-  apiUrl: 'https://job-portal-tau-flax.vercel.app',
+  apiUrl: 'https://job-portal-japb.vercel.app',
 };

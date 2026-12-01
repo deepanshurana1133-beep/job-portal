@@ -9,6 +9,8 @@ import {
   ApplicationSchema,
 } from './schemas/application.schema';
 import { Job, JobSchema } from '../job/schemas/job.schema';
+import { User, UserSchema } from '../user/schemas/user.schema';
+import { ResumeStorageService } from '../common/resume-storage.service';
 
 @Module({
   imports: [
@@ -21,10 +23,14 @@ import { Job, JobSchema } from '../job/schemas/job.schema';
         name: Job.name,
         schema: JobSchema,
       },
+      {
+        name: User.name,
+        schema: UserSchema,
+      },
     ]),
     EmailModule,
   ],
   controllers: [ApplicationController],
-  providers: [ApplicationService],
+  providers: [ApplicationService, ResumeStorageService],
 })
 export class ApplicationModule {}

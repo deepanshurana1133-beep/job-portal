@@ -125,6 +125,20 @@
         ></textarea>
       </div>
 
+      <div class="form-group">
+        <label for="job-requirements">Requirements</label>
+        <textarea
+          id="job-requirements"
+          name="requirements"
+          [(ngModel)]="requirements"
+          rows="5"
+          required
+          minlength="10"
+          maxlength="10000"
+          placeholder="Describe the experience, qualifications, and skills candidates need..."
+        ></textarea>
+      </div>
+
       <!-- Buttons -->
       <div class="button-group">
 

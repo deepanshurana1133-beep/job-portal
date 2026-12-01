@@ -22,6 +22,7 @@ export class CreateJobComponent {
   jobType = '';
   skills = '';
   description = '';
+  requirements = '';
 
   successMessage = '';
   errorMessage = '';
@@ -50,7 +51,8 @@ export class CreateJobComponent {
       !this.salary ||
       !this.jobType ||
       !this.skills ||
-      !this.description
+      !this.description ||
+      !this.requirements
     ) {
       this.errorMessage = 'Please fill all fields.';
       return;
@@ -63,6 +65,7 @@ export class CreateJobComponent {
       description: this.description,
       salary: this.salary,
       jobType: this.jobType,
+      requirements: this.requirements.trim(),
 
       // Backend ko string[] chahiye
       skills: this.skills
@@ -96,6 +99,7 @@ export class CreateJobComponent {
           this.jobType = '';
           this.skills = '';
           this.description = '';
+          this.requirements = '';
         },
 
         error: (error) => {

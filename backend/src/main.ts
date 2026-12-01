@@ -8,17 +8,8 @@ import { HttpExceptionFilter } from './common/http-exception.filter';
 
 type CorsOptions = Parameters<NestExpressApplication['enableCors']>[0];
 
-const defaultCorsOptions: CorsOptions = {
-  origin: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
-  credentials: true,
-};
-
-export async function createApp(
-  corsOptions: CorsOptions = defaultCorsOptions,
-): Promise<NestExpressApplication> {
-  const jwtSecret = process.env.JWT_SECRET;
+export async function createApp(): Promise<NestExpressApplication> {
+  const jwtSecret = process.env.JWT_SECRET?.trim();
   if (
     !jwtSecret ||
     jwtSecret.length < 32 ||
@@ -27,8 +18,27 @@ export async function createApp(
     throw new Error('JWT_SECRET must be configured with at least 32 characters');
   }
 
-  if (!process.env.MONGODB_URI) {
+  if (!process.env.MONGODB_URI?.trim()) {
     throw new Error('MONGODB_URI must be configured');
+  }
+
+  const clientUrl = process.env.CLIENT_URL?.trim();
+  if (!clientUrl) {
+    throw new Error('CLIENT_URL must be configured with the frontend origin');
+  }
+  let clientOrigin: URL;
+  try {
+    clientOrigin = new URL(clientUrl);
+  } catch {
+    throw new Error('CLIENT_URL must be a valid frontend origin');
+  }
+  if (
+    !['http:', 'https:'].includes(clientOrigin.protocol) ||
+    clientOrigin.origin !== clientUrl
+  ) {
+    throw new Error(
+      'CLIENT_URL must contain only the frontend origin, without a path or trailing slash',
+    );
   }
 
   if (
@@ -49,6 +59,12 @@ export async function createApp(
     }),
   );
 
+  const corsOptions: CorsOptions = {
+    origin: clientUrl,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+    credentials: true,
+  };
   app.enableCors(corsOptions);
 
   await app.init();

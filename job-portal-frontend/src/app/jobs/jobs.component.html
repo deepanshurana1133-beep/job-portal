@@ -10,6 +10,60 @@
 
   <div *ngIf="errorMessage" class="error-message" role="alert">{{ errorMessage }}</div>
 
+  <section class="job-search-panel" aria-label="Search and filter jobs">
+    <label class="search-input-wrap" for="job-search">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input
+        id="job-search"
+        type="search"
+        name="searchTerm"
+        [(ngModel)]="searchTerm"
+        placeholder="Search by job title, skills, or company"
+        autocomplete="off"
+      >
+    </label>
+
+    <div class="job-filter-row">
+      <div class="filter-field">
+        <label for="job-type-filter">Job type</label>
+        <select id="job-type-filter" name="jobTypeFilter" [(ngModel)]="selectedJobType">
+          <option value="">All job types</option>
+          <option *ngFor="let jobType of jobTypes" [value]="jobType">{{ jobType }}</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="experience-filter">Experience level</label>
+        <select
+          id="experience-filter"
+          name="experienceFilter"
+          [(ngModel)]="selectedExperienceLevel"
+        >
+          <option value="">All experience levels</option>
+          <option *ngFor="let level of experienceLevels" [value]="level">{{ level }}</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="salary-filter">Minimum salary</label>
+        <select id="salary-filter" name="salaryFilter" [(ngModel)]="minimumSalary">
+          <option *ngFor="let range of salaryRanges" [value]="range.value">
+            {{ range.label }}
+          </option>
+        </select>
+      </div>
+
+      <button
+        *ngIf="hasActiveFilters"
+        class="clear-filters-button"
+        type="button"
+        (click)="clearFilters()"
+      >
+        Clear filters
+      </button>
+    </div>
+  </section>
+
   <div *ngIf="loading" class="loading-state" role="status">
     <span class="loading-spinner" aria-hidden="true"></span>
     <span>Finding opportunities...</span>
@@ -21,8 +75,16 @@
     <p>Check back soon for new opportunities.</p>
   </section>
 
-  <section *ngIf="!loading && jobs.length > 0" class="jobs-grid" aria-label="Available jobs">
-    <article class="job-card" *ngFor="let job of jobs">
+  <p *ngIf="!loading && !errorMessage && jobs.length > 0" class="results-count" aria-live="polite">
+    {{ filteredJobs.length }} {{ filteredJobs.length === 1 ? 'role' : 'roles' }} found
+  </p>
+
+  <section
+    *ngIf="!loading && !errorMessage && filteredJobs.length > 0"
+    class="jobs-grid"
+    aria-label="Available jobs"
+  >
+    <article class="job-card" *ngFor="let job of filteredJobs">
       <div class="job-card-top">
         <span class="company-mark" aria-hidden="true">{{ (job.company || 'C').charAt(0) }}</span>
         <span class="job-type">{{ job.jobType || 'Position' }}</span>
@@ -41,5 +103,16 @@
         View role <span aria-hidden="true">→</span>
       </button>
     </article>
+  </section>
+
+  <section
+    *ngIf="!loading && !errorMessage && jobs.length > 0 && filteredJobs.length === 0"
+    class="empty-state no-results-state"
+    aria-live="polite"
+  >
+    <span class="empty-icon" aria-hidden="true">⌕</span>
+    <h2>No matching roles</h2>
+    <p>Try changing your search or filters to see more opportunities.</p>
+    <button class="secondary-button" type="button" (click)="clearFilters()">Clear filters</button>
   </section>
 </main>

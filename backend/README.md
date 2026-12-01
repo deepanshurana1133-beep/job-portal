@@ -33,9 +33,24 @@ $ npm install
 
 ## Environment configuration
 
-Copy `.env.example` to `.env` and set `MONGODB_URI`, a unique `JWT_SECRET` of at least 32 characters, `FRONTEND_URL`, and `PORT`. `FRONTEND_URL` may contain a comma-separated list of trusted frontend origins. Set both `EMAIL_USER` and `EMAIL_PASSWORD` to enable Gmail status notifications; the service verifies the SMTP transport at startup. Recruiter accounts must be provisioned through a trusted administrative process; public registration only permits `job_seeker`.
+Set `MONGODB_URI`, a unique `JWT_SECRET` of at least 32 characters, and `CLIENT_URL` (the frontend origin) in the backend environment. Resume uploads also require `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`; these values belong only in the hosting provider's environment settings or a local, untracked `.env` file. Set both `EMAIL_USER` and `EMAIL_PASSWORD` to enable Gmail status notifications; the service verifies the SMTP transport at startup. Recruiter accounts must be provisioned through a trusted administrative process; public registration only permits `job_seeker`.
 
 Never commit `.env`, uploaded resumes, or production credentials.
+
+## Recruiter dashboard API
+
+All recruiter endpoints require a recruiter JWT.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/jobs` | Create a job with title, company, location, salary, description, requirements, job type, and skills. |
+| `GET` | `/jobs/recruiter` | List jobs posted by the authenticated recruiter. |
+| `PATCH` | `/jobs/:id` | Update a job owned by the authenticated recruiter. |
+| `GET` | `/applications/recruiter` | List applicants for the authenticated recruiter's jobs, including applicant details and status. |
+| `GET` | `/applications/:id/resume` | View the PDF resume for an application on the recruiter's own job. |
+| `PATCH` | `/applications/:id/status` | Set status to `Shortlisted` or `Rejected`; new applications start as `Pending`. |
+
+Job requirements are stored on the job document. Application status values are `Pending`, `Shortlisted`, and `Rejected`.
 
 ## Compile and run the project
 
@@ -75,7 +90,8 @@ The Vercel function entry is `api/index.ts`; it initializes the Nest application
 4. Add these environment variables in the Vercel project settings:
    - `MONGODB_URI`: a production MongoDB connection string reachable from Vercel.
    - `JWT_SECRET`: a unique secret of at least 32 characters.
-   - `FRONTEND_URL`: the deployed frontend's origin, without a trailing path. For multiple trusted origins, use `CORS_ORIGINS` as a comma-separated list instead.
+   - `CLIENT_URL`: the deployed frontend's origin, without a trailing path.
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`: Cloudinary credentials for private resume storage. Keep these out of source control.
    - `EMAIL_USER` and `EMAIL_PASSWORD`, together, if email notifications are enabled.
 5. Deploy. Pushes to the connected GitHub branch will trigger subsequent deployments.
 
